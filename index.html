@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Assistente para criar um favorito de leitura local do próprio token no Discord Web. Guia experimental para celular e computador.">
+<meta name="theme-color" content="#000000">
+<meta name="referrer" content="no-referrer">
+<title>7Bello Auth — Seu token, nas suas mãos</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#000000;
+  --surface:#081020;
+  --surface2:#0f1f38;
+  --line:#1c3050;
+  --text:#ffffff;
+  --muted:#9aa5b1;
+  --accent:#5cb8ff;
+  --accent-dark:#0d4f9e;
+  --focus:#a8d5ff;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-synthesis:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 13% 30%,#0a2a4a 0,transparent 45%),var(--bg);color:var(--text);line-height:1.6;min-width:280px}
+button,a,input,textarea{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+a{color:var(--accent);text-underline-offset:4px}
+button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:5px}
+button{color:inherit}
+.layout,footer{max-width:1200px;margin:auto;padding-left:36px;padding-right:36px}
+.layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:68px;padding-top:66px;padding-bottom:55px;align-items:start}
+.intro h1{font-weight:500;letter-spacing:-3px;font-size:clamp(42px,5vw,65px);line-height:1.06;margin:0 0 21px}
+.intro h1 em{font-family:Georgia,serif;color:var(--accent);font-weight:400}
+.intro>p{font-size:16px;color:var(--muted);max-width:360px;line-height:1.8;margin:24px 0 28px}
+.trial{display:inline-flex;gap:9px;align-items:center;color:#a8c8e8;font-size:11px;border:1px solid #1c3050;border-radius:6px;padding:7px 11px}
+.trial b{font-weight:600;color:var(--accent)}
+.steps{margin:34px 0;display:grid;gap:6px}
+.step-link{border:0;background:none;text-align:left;display:flex;align-items:center;gap:14px;padding:11px 0;color:var(--muted);font-size:14px;border-radius:8px}
+.step-link .step-num{width:33px;height:33px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;font-size:11px;font-variant-numeric:tabular-nums;transition:background .2s}
+.step-link[aria-current=step]{color:var(--text)}
+.step-link[aria-current=step] .step-num{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.step-link.done .step-num{border-color:var(--accent-dark);color:var(--accent)}
+.inline-note{font-size:12px;color:var(--muted);max-width:330px;border-top:1px solid var(--line);padding-top:20px}
+.inline-note strong{color:#e0e8f2;font-weight:500}
+.wizard{border:1px solid var(--line);background:var(--surface);border-radius:22px;overflow:hidden;box-shadow:0 22px 60px #0003}
+.wizard-top{padding:25px 30px 0}
+.device-tabs{display:flex;border:1px solid var(--line);border-radius:9px;padding:4px;gap:4px;background:var(--bg)}
+.device-tabs button{flex:1;border:0;border-radius:5px;padding:9px 5px;background:none;font-size:12px;color:var(--muted)}
+.device-tabs button[aria-pressed=true]{background:var(--surface2);color:var(--accent)}
+.panel{padding:28px 30px 30px;min-height:445px}
+.panel-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:1.5px}
+.progress{display:flex;gap:4px}
+.progress i{width:19px;height:3px;border-radius:5px;background:var(--line)}
+.progress i.active{background:var(--accent)}
+h2{margin:13px 0 9px;line-height:1.25;font-size:27px;letter-spacing:-.8px;font-weight:600}
+h2:focus{outline:none}
+.description{font-size:14px;color:var(--muted);margin:0 0 24px;line-height:1.8}
+.code-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;margin:22px 0}
+.code-card .code-head{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}
+.tag{font-size:9px;letter-spacing:.5px;padding:2px 7px;border-radius:4px;border:1px solid var(--line);color:var(--accent)}
+.code-sample{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--accent);font-size:13px;margin:23px 0 13px;overflow:hidden;white-space:nowrap}
+.code-card p{font-size:11px;margin:0;color:var(--muted)}
+.primary{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--accent);border:1px solid var(--accent);color:var(--bg);border-radius:9px;padding:12px 16px;font-size:13px;font-weight:700;width:100%;text-decoration:none;transition:filter .15s,transform .15s}
+.primary:hover{filter:brightness(1.08)}
+.primary:active{transform:translateY(1px)}
+.secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:12px;text-decoration:none}
+.secondary:hover{background:var(--surface2)}
+.link-button{border:0;padding:0;background:none;color:var(--muted);font-size:12px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.after-actions{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.small{font-size:11px;color:var(--muted)}
+.substeps{list-style:none;counter-reset:instructions;padding:0;margin:20px 0}
+.substeps li{counter-increment:instructions;position:relative;padding:0 0 16px 29px;color:var(--muted);font-size:13px;line-height:1.75}
+.substeps li:before{content:counter(instructions);position:absolute;left:0;top:2px;font-size:10px;border:1px solid var(--line);width:18px;height:18px;border-radius:5px;display:grid;place-items:center;color:var(--accent)}
+.substeps strong{color:var(--text);font-weight:550}
+.mock-field{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 17px;margin-top:14px;display:grid;grid-template-columns:55px 1fr;gap:12px;font-size:12px}
+.mock-field .label{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;align-self:center}
+.mock-field code{color:var(--accent);font-size:12px;overflow-wrap:anywhere}
+.hint{color:#a8c8e8;font-size:12px;line-height:1.7;border-left:2px solid var(--accent-dark);padding:0 0 0 12px;margin:21px 0}
+.address-card{border:1px solid var(--line);border-radius:12px;padding:19px;margin:22px 0;background:var(--bg);display:flex;align-items:center;gap:14px}
+.address-icon{display:grid;place-items:center;width:37px;height:40px;border:1px solid var(--accent-dark);border-radius:8px;color:var(--accent);font-size:18px}
+.address-card span{display:block;font-size:10px;color:var(--muted);letter-spacing:1px}
+.address-card strong{font-size:16px;font-weight:500}
+.notice{padding:12px 14px;border-radius:8px;background:#0a1a2c;color:#b8c8e0;font-size:11px;border:1px solid #1c3050;margin:17px 0}
+.mock-browser{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:15px;margin:20px 0}
+.mock-browser label{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+.mock-search{background:var(--surface2);border-radius:30px;padding:9px 15px;font-size:12px;color:var(--muted)}
+.mock-result{display:flex;gap:12px;padding:14px 8px 2px;font-size:12px;align-items:center}
+.mock-result span{color:var(--accent);font-size:18px}
+.mock-result small{display:block;color:var(--muted);font-size:10px}
+.wizard-bottom{border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;justify-content:space-between;padding:19px 30px;background:#060c14}
+.wizard-bottom .primary{width:auto;min-width:130px;padding:10px 16px;font-size:12px}
+.help{margin-top:24px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;color:var(--muted);font-size:12px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:16px;color:var(--accent)}
+details[open] summary:after{content:"−"}
+details p{font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.8}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;line-height:1.7;max-height:300px;overflow:auto;background:var(--bg);padding:12px;border-radius:8px;color:var(--muted)}
+textarea{width:100%;height:140px;resize:vertical;border:1px solid var(--accent-dark);border-radius:8px;background:var(--bg);color:var(--text);padding:12px;font-size:11px}
+footer{border-top:1px solid var(--line);padding-top:21px;padding-bottom:25px;display:flex;justify-content:space-between;align-items:center;gap:18px;color:var(--muted);font-size:12px}
+footer a{color:var(--muted)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:13px 20px;border:1px solid var(--accent-dark);border-radius:10px;background:#0a1420;color:var(--text);font-size:12px;max-width:90vw;box-shadow:0 8px 30px #0005;z-index:5}
+.toast:empty{display:none}
+.done-icon{color:var(--accent);font-family:Georgia,serif;font-size:50px;line-height:1;margin:15px 0 22px}
+.complete .primary{margin-top:24px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+[hidden]{display:none!important}
+noscript{display:block;padding:20px;background:#0a2a4a;color:#fff}
+.desktop-drag{display:block;text-align:center;border:1px dashed var(--accent-dark);border-radius:8px;padding:15px;color:var(--accent);font-size:13px;margin-top:15px;text-decoration:none}
+@media(max-width:900px){.layout{gap:35px;grid-template-columns:.8fr 1.2fr}.intro h1{font-size:48px;letter-spacing:-2px}.panel,.wizard-top{padding-left:23px;padding-right:23px}.wizard-bottom{padding:18px 23px}}
+@media(max-width:680px){.layout,footer{padding-left:20px;padding-right:20px}.layout{display:block;padding-top:29px;padding-bottom:28px}.intro h1{font-size:42px;letter-spacing:-1.7px;margin:14px 0}.intro h1 br{display:none}.intro h1 em{display:block}.intro>p{font-size:13px;line-height:1.8;margin:17px 0;max-width:100%}.trial{font-size:10px;padding:5px 9px}.steps{grid-template-columns:repeat(4,1fr);gap:7px;margin:25px 0 22px}.step-link{flex-direction:column;gap:7px;text-align:center;font-size:9px;line-height:1.3;padding:0}.step-link .step-num{width:29px;height:29px;font-size:10px}.inline-note{display:none}.wizard{border-radius:16px}.panel{padding:24px 20px;min-height:0}h2{font-size:24px}.wizard-top{padding:20px 20px 0}.wizard-bottom{padding:17px 20px}.wizard-bottom .primary{min-width:115px}.description{font-size:13px}.substeps li{font-size:12px}.help{margin-top:16px}footer{font-size:10px;flex-direction:column;gap:10px;text-align:center}.after-actions{font-size:10px}.mock-field{grid-template-columns:44px 1fr;padding:12px}.code-sample{font-size:12px}.primary{font-size:12px}.panel-top{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<noscript>Ative o JavaScript para usar o assistente. O guia passo a passo só funciona com JavaScript habilitado.</noscript>
+
+<main class="layout">
+  <section class="intro" aria-labelledby="page-title">
+    <h1 id="page-title">Seu token.<br><em>Nas suas mãos.</em></h1>
+    <p>Prepare um favorito e faça a leitura na sua própria aba do Discord. O sistema 7Bello acompanha cada etapa.</p>
+    <div class="trial"><b>7BELLO AUTH</b> Ambiente Experimental</div>
+    <nav class="steps" aria-label="Etapas do guia" id="step-nav"></nav>
+    <div class="inline-note"><strong>Você controla o compartilhamento.</strong><br>O token dá acesso à conta. Este assistente não recebe a credencial.</div>
+  </section>
+
+  <div>
+    <section class="wizard" aria-label="Assistente de configuração">
+      <div class="wizard-top">
+        <div class="device-tabs" role="group" aria-label="Escolha seu dispositivo">
+          <button type="button" data-device="android" aria-pressed="true">Android</button>
+          <button type="button" data-device="ios" aria-pressed="false">iPhone</button>
+          <button type="button" data-device="desktop" aria-pressed="false">Computador</button>
+        </div>
+      </div>
+      <div id="panel" class="panel"></div>
+      <div class="wizard-bottom" id="wizard-bottom">
+        <button type="button" class="link-button" id="back">Voltar</button>
+        <button type="button" class="primary" id="next">Continuar <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <aside class="help" aria-label="Dúvidas e privacidade">
+      <details>
+        <summary>O favorito não abriu ou virou uma pesquisa?</summary>
+        <p>Confira se você salvou o código inteiro como URL do favorito, começando por <code>javascript:</code>. Execute-o com o Discord Web aberto. No Chrome do Android, tente a sugestão do favorito com estrela na barra de endereço. Se ainda não abrir, pode haver incompatibilidade ou bloqueio do navegador; não desative proteções.</p>
+      </details>
+      <details>
+        <summary>Apareceu “Token não encontrado”?</summary>
+        <p>Aguarde a lista de canais carregar depois do login e tente de novo. Se o erro continuar, o Discord pode ter alterado sua estrutura interna. Criar o favorito não corrige essa incompatibilidade; o leitor precisará de revisão.</p>
+      </details>
+      <details>
+        <summary>O que fica salvo? Quem recebe o token?</summary>
+        <p>Este site salva apenas a etapa e o dispositivo escolhido neste navegador. O favorito mostra o token em uma caixa local do Discord, após sua confirmação. Ele não faz requisições, não escreve em armazenamento e não registra a credencial em logs. Se você copiar, o valor vai para a área de transferência do dispositivo e estará sujeito às configurações de sincronização dele. Compartilhar depois com seu serviço é uma decisão separada.</p>
+        <button type="button" class="link-button" id="reset">Apagar progresso e recomeçar</button>
+        <p style="margin-top:12px">Projeto independente, sem afiliação com o Discord. O uso de selfbots não é autorizado pelo Discord e pode resultar em encerramento da conta. <a href="https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots" target="_blank" rel="noopener noreferrer">Política oficial</a>.</p>
+      </details>
+      <details id="source-details">
+        <summary>Ver o código do leitor</summary>
+        <p>O favorito contém o próprio código. Nenhum script externo é baixado para fazer a leitura. <a class="dl-leitor-token" href="#" download>Baixar código legível</a>.</p>
+        <pre id="source-code"></pre>
+      </details>
+    </aside>
+  </div>
+</main>
+
+<!-- FOOTER PERSONALIZADO -->
+<footer>
+  <span style="display:flex; align-items:center; gap:6px;">
+    Developed by 
+    <svg viewBox="0 0 127.14 96.36" width="16" height="16" fill="currentColor" style="color:#5cb8ff; margin:0 2px;"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/></svg>
+    @7Bello
+  </span>
+  <span>Property of 7Deck Entertainment</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ==========================================
+  // ASSINATURA 7BELLO - EXTRAÇÃO DE TOKEN
+  // ==========================================
+  function auth7Bello() {
+    "use strict";
+    const assinatura777 = 777;
+    const hosts = new Set(["discord.com", "ptb.discord.com", "canary.discord.com"]);
+    
+    if (location.protocol !== "https:" || !hosts.has(location.hostname)) {
+      window.alert("Eita! Abre o Discord Web (discord.com), entra na conta e roda o favorito lá.");
+      return;
+    }
+    if (window.self !== window.top) {
+      window.alert("Abre o Discord numa aba própria aí, não dá pra rodar em iframe.");
+      return;
+    }
+
+    // Modal 1 - Confirmação do Bello
+    const overlay = document.createElement('div');
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999999;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;";
+    
+    const modal = document.createElement('div');
+    modal.style.cssText = "background:#081020;border:1px solid #1c3050;border-radius:12px;padding:24px;width:90%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,0.6);color:#fff;box-sizing:border-box;";
+    
+    modal.innerHTML = `
+      <h2 style="margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.3;">Auth 7Bello <span style="color:#5cb8ff;font-size:12px;">v777</span></h2>
+      <p style="margin:0 0 24px;font-size:13px;color:#9aa5b1;line-height:1.6;">O script vai pescar o token direto dos módulos do Discord. Lembrando: só compartilha com quem você confia de olhos fechados.<br><br><strong style="color:#fff;">Bora continuar?</strong></p>
+      <div style="display:flex;gap:12px;justify-content:flex-end;">
+        <button id="modal-cancel" style="padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #1c3050;background:none;color:#fff;font-family:inherit;">Deixa pra lá</button>
+        <button id="modal-confirm" style="padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #5cb8ff;background:#5cb8ff;color:#000;font-family:inherit;">Bora!</button>
+      </div>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    document.getElementById('modal-cancel').onclick = function() {
+      document.body.removeChild(overlay);
+    };
+
+    document.getElementById('modal-confirm').onclick = function() {
+      document.body.removeChild(overlay);
+      
+      let belloToken = "";
+      
+      // Caçando o token no Webpack
+      try {
+        window.webpackChunkdiscord_app.push([
+            [Symbol("auth_7bello_" + assinatura777)],
+            {},
+            function(runtime) {
+                if (!runtime || !runtime.c) return;
+                for (let idModulo in runtime.c) {
+                    let modulo = runtime.c[idModulo];
+                    try {
+                        if (!modulo || !modulo.exports || modulo.exports === window) continue;
+                        
+                        // Tenta os caminhos padrão do Discord
+                        if (typeof modulo.exports.getToken === "function") {
+                            let dados = modulo.exports.getToken();
+                            if (typeof dados === "string" && dados.length > 50 && dados.includes(".")) {
+                                belloToken = dados;
+                                return;
+                            }
+                        }
+                        
+                        if (modulo.exports.default && typeof modulo.exports.default.getToken === "function") {
+                            let dados = modulo.exports.default.getToken();
+                            if (typeof dados === "string" && dados.length > 50 && dados.includes(".")) {
+                                belloToken = dados;
+                                return;
+                            }
+                        }
+                    } catch (e) { /* Se der ruim num módulo, só ignora e segue o baile */ }
+                }
+            }
+        ]);
+      } catch (e) {
+        window.alert("Deu ruim ao acessar o cofre do Discord.");
+        return;
+      }
+
+      if (!belloToken) {
+        window.alert("Não achei o token. Confere se o Discord terminou de carregar a página toda aí.");
+        return;
+      }
+
+      // Modal 2 - Entrega do Token com aviso do Bello
+      const overlay2 = document.createElement('div');
+      overlay2.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999999;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;";
+      
+      const modal2 = document.createElement('div');
+      modal2.style.cssText = "background:#081020;border:1px solid #1c3050;border-radius:12px;padding:24px;width:90%;max-width:480px;box-shadow:0 20px 50px rgba(0,0,0,0.8);color:#fff;box-sizing:border-box;";
+      
+      modal2.innerHTML = `
+        <h2 style="margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.3;">Token Extraído — 7Bello</h2>
+        
+        <div style="background:rgba(237, 66, 69, 0.15);border:1px solid #ed4245;color:#ffb3b5;padding:14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:20px;line-height:1.5;">
+          ⚠️ AVISO DE SEGURANÇA<br>
+          <span style="font-weight:400;font-size:12px;display:block;margin-top:6px;">O uso do token é perigoso e deve ser feito apenas em sistemas confiáveis. Nunca compartilhe com estranhos. Após usar no sistema desejado, apague-o da área de transferência e feche esta janela.</span>
+        </div>
+
+        <label style="display:block;font-size:11px;color:#9aa5b1;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Seu token (mantenha em segredo)</label>
+        <input id="token-field" type="text" readonly value="${belloToken}" onclick="this.select()" style="width:100%;padding:12px;background:#000;border:1px solid #1c3050;color:#5cb8ff;border-radius:8px;font-family:monospace;font-size:13px;margin-bottom:16px;box-sizing:border-box;outline:none;">
+        
+        <div style="display:flex;gap:12px;justify-content:flex-end;align-items:center;">
+          <button id="btn-copy" style="background:#1c3050;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.2s;">Copiar Token</button>
+          <button id="btn-close" style="background:#5cb8ff;color:#000;font-weight:700;padding:9px 20px;border-radius:8px;border:none;font-size:13px;cursor:pointer;">Fechar</button>
+        </div>
+      `;
+
+      overlay2.appendChild(modal2);
+      document.body.appendChild(overlay2);
+
+      const btnCopy = document.getElementById('btn-copy');
+      const btnClose = document.getElementById('btn-close');
+      const tokenField = document.getElementById('token-field');
+
+      btnCopy.onclick = function() {
+        try {
+          tokenField.select();
+          tokenField.setSelectionRange(0, 99999);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(tokenField.value).then(() => {
+              btnCopy.textContent = "Copiado ✓";
+              btnCopy.style.background = "#2ecc71"; 
+              btnCopy.style.color = "#fff";
+            });
+          } else {
+            document.execCommand("copy");
+            btnCopy.textContent = "Copiado ✓";
+            btnCopy.style.background = "#2ecc71";
+            btnCopy.style.color = "#fff";
+          }
+        } catch (err) {
+          btnCopy.textContent = "Erro ao copiar";
+        }
+      };
+
+      btnClose.onclick = function() {
+        document.body.removeChild(overlay2);
+        belloToken = ""; 
+      };
+    };
+  }
+
+  // ==========================================
+  // LÓGICA DA INTERFACE (7BELLO SYSTEM)
+  // ==========================================
+  const storageKey = "bello_auth_777";
+  const labels = ["Copiar código", "Salvar favorito", "Abrir Discord", "Ler e copiar"];
+  const dispositivosSuportados = new Set(["android", "ios", "desktop"]);
+  let state = { step: 0, device: "android", complete: false };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && Number.isInteger(saved.step) && saved.step >= 0 && saved.step <= 3 && dispositivosSuportados.has(saved.device)) {
+      state = {step:saved.step, device:saved.device, complete:false};
+    } else if (/iPhone|iPad/.test(navigator.userAgent)) state.device = "ios";
+    else if (!/Android/.test(navigator.userAgent)) state.device = "desktop";
+  } catch (_) { }
+
+  const codigoFonte = auth7Bello.toString();
+  const linkFavorito = "javascript:" + encodeURIComponent("void (" + codigoFonte + ")();");
+  const painel = document.getElementById("panel");
+  let toastTimer;
+
+  const textoLeiaMe = `PRESENCE — GUIA 7BELLO
+Instruções
+=====================================================
+
+O QUE ISSO FAZ
+--------------
+Cria um favorito que lê seu próprio token direto na aba do Discord Web.
+Nada é enviado pra fora. A leitura só começa se você confirmar.
+
+ETAPA 1 — COPIAR
+----------------
+1. Na etapa 1, clica em "Copiar código do favorito".
+
+ETAPA 2 — SALVAR O FAVORITO
+---------------------------
+Android (Chrome)
+  1. Menu de três pontos > Adicionar aos favoritos.
+  2. Vai em Favoritos, edita o item e cola o código copiado na URL.
+
+iPhone (Safari)
+  1. Compartilhar > Adicionar Favorito.
+  2. Edita o favorito, cola o código na URL e salva.
+
+Computador
+  1. Mostre a barra de favoritos.
+  2. Arraste o botão "Meu token" pra lá.
+
+ETAPA 3 — ENTRAR NO DISCORD WEB
+-------------------------------
+1. Abre https://discord.com/channels/@me no navegador.
+2. Faz login e espera carregar os canais.
+
+ETAPA 4 — LER E COPIAR
+----------------------
+1. Com o Discord aberto, clica no favorito "Meu token".
+2. Confirma na tela do Bello.
+3. O token aparece na caixa, só copiar e fechar.
+
+AVISO
+-----
+Token dá acesso total. Não compartilha com estranhos. O Discord pode
+banir por uso de selfbots. O projeto é independente e sem afiliação.
+Desenvolvido por @7Bello.
+`;
+
+  function makeBlobUrl(text) {
+    return URL.createObjectURL(new Blob([text], {type: "text/plain;charset=utf-8"}));
+  }
+
+  const downloadBlobs = {
+    ".dl-favorito":     { url: makeBlobUrl(linkFavorito), name: "favorito_7bello.txt" },
+    ".dl-leitor-token": { url: makeBlobUrl(codigoFonte),  name: "auth_7bello.js.txt" },
+    ".dl-leia-me":      { url: makeBlobUrl(textoLeiaMe),  name: "LEIA-ME.txt" }
+  };
+
+  function attachDownloads() {
+    for (const sel in downloadBlobs) {
+      const item = downloadBlobs[sel];
+      document.querySelectorAll(sel).forEach(function (a) {
+        a.href = item.url;
+        a.download = item.name;
+      });
+    }
+  }
+
+  function save() { try { localStorage.setItem(storageKey, JSON.stringify({step:state.step,device:state.device})); } catch (_) {} }
+  function notify(message) { clearTimeout(toastTimer); document.getElementById("toast").textContent=message; toastTimer=setTimeout(function(){document.getElementById("toast").textContent="";},6000); }
+  function focusPanel() { const title=painel.querySelector("h2"); if(title) title.focus({preventScroll:true}); painel.scrollIntoView({block:"nearest",behavior:"auto"}); }
+  function navigate(step) { state.step=step; state.complete=false; save(); render(); focusPanel(); }
+
+  async function copyBookmarklet() {
+    let copiado=false;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(linkFavorito); copiado=true; } } catch (_) {}
+    if (!copiado) {
+      const temp=document.createElement("textarea");temp.value=linkFavorito;temp.setAttribute("aria-label","Código do favorito");temp.style.position="fixed";temp.style.top="0";temp.style.left="0";temp.style.width="1px";temp.style.height="1px";temp.style.opacity="0";document.body.appendChild(temp);temp.focus();temp.select();temp.setSelectionRange(0,temp.value.length);
+      try { copiado=document.execCommand("copy"); } catch (_) {} finally { temp.remove(); }
+    }
+    if (copiado) { notify("Código copiado. Agora cola na URL do favorito."); const b=document.getElementById("copy-code");if(b)b.textContent="Copiado ✓"; }
+    else { const box=document.getElementById("manual-copy");if(box){box.hidden=false;box.value=linkFavorito;box.focus();box.select();} notify("Seleciona o código aí embaixo e copia na mão."); }
+  }
+
+  function saveInstructions() {
+    if (state.device==="android") return '<ol class="substeps"><li>No <strong>Chrome</strong>, abre o menu de três pontos e adiciona a página aos favoritos.</li><li>Vai em <strong>Favoritos</strong>, acha o item e clica em <strong>Editar</strong>.</li><li>Coloca o nome <strong>Meu token</strong>. Apaga a URL e cola o código.</li></ol>';
+    if (state.device==="ios") return '<ol class="substeps"><li>No <strong>Safari</strong>, usa <strong>Compartilhar → Adicionar Favorito</strong>.</li><li>Abre a lista, clica em <strong>Editar</strong>.</li><li>Nome: <strong>Meu token</strong>. Troca a URL pelo código e salva.</li></ol>';
+    return '<ol class="substeps"><li>Mostra a <strong>barra de favoritos</strong> do navegador.</li><li>Arrasta o botão abaixo pra lá (vai criar com o nome <strong>Meu token</strong>).</li><li>Se não der, cria um favorito normal e só troca a URL.</li></ol><a id="drag-bookmark" class="desktop-drag" href="#" title="Arraste para a barra de favoritos">☆ Meu token — arrasta pra barra</a>';
+  }
+  
+  function runInstructions() {
+    if (state.device==="android") return '<ol class="substeps"><li>Volta pra aba do <strong>Discord Web</strong>.</li><li>Na barra de endereço, digita <strong>Meu token</strong> e clica na estrela.</li><li>Confirma no aviso do Bello. Copia o token e fecha.</li></ol>';
+    if (state.device==="ios") return '<ol class="substeps"><li>Volta pro <strong>Discord Web</strong> no Safari.</li><li>Abre os favoritos e toca em <strong>Meu token</strong>.</li><li>Confirma na tela, seleciona o token e copia.</li></ol>';
+    return '<ol class="substeps"><li>Volta pro <strong>Discord Web</strong>.</li><li>Clica em <strong>Meu token</strong> na barra.</li><li>Confirma, seleciona o texto e copia com <strong>Ctrl+C</strong>.</li></ol>';
+  }
+  
+  function stepContent() {
+    if (state.step===0) return '<h2 tabindex="-1">Prepara o favorito.</h2><p class="description">O código vai ser salvo no navegador pra você rodar na sua própria aba do Discord.</p><div class="code-card"><div class="code-head"><span>Auth 7Bello 777</span><span class="tag">LOCAL</span></div><div class="code-sample">javascript:void (function auth7Bello()…</div><p>Clica no botão aí embaixo.</p></div><button type="button" class="primary" id="copy-code"><span aria-hidden="true">⧉</span> Copiar código do favorito</button><textarea id="manual-copy" aria-label="Código completo" readonly hidden></textarea><div class="after-actions"><a class="link-button dl-favorito" href="#" download>Baixar em TXT</a><button type="button" class="link-button" id="view-code">Examinar código</button></div><p class="hint">O token dá acesso. A leitura só começa depois que você aceitar no Discord.</p>';
+    if (state.step===1) return '<h2 tabindex="-1">Salva aí.</h2><p class="description">Dá um nome fácil pro favorito. Essa é a única instalação.</p>'+saveInstructions()+'<div class="mock-field"><span class="label">Nome</span><strong>Meu token</strong><span class="label">URL</span><code>javascript:… código completo …</code></div><p class="small">A prévia em cima é só um exemplo. Cola o código inteiro lá.</p><button type="button" class="link-button" id="copy-code">Copiar novamente</button><textarea id="manual-copy" aria-label="Código completo" readonly hidden></textarea>';
+    if (state.step===2) return '<h2 tabindex="-1">Entra no Discord.</h2><p class="description">Abre o site oficial, faz login e espera carregar os canais.</p><div class="address-card"><div class="address-icon" aria-hidden="true">↗</div><div><span>DOMÍNIO OFICIAL</span><strong>discord.com</strong></div></div><a class="primary" href="https://discord.com/channels/@me" target="_blank" rel="noopener noreferrer">Abrir Discord Web <span aria-hidden="true">↗</span></a><p class="hint">Usa o mesmo navegador onde salvou o favorito. Deixa essa aba aberta.</p><div class="notice">Se abrir o app, vai direto no navegador e pede "Site para computador".</div>';
+    return '<h2 tabindex="-1">Roda, confirma e copia.</h2><p class="description">O favorito tem que rodar em cima da página do Discord.</p>'+runInstructions()+'<div class="mock-browser"><label>Exemplo · favorito salvo</label><div class="mock-search">Meu token</div><div class="mock-result"><span aria-hidden="true">☆</span><div>Meu token<small>Favorito · javascript:…</small></div></div></div><p class="hint">Depois de copiar, volta pro painel do serviço e confere o domínio.</p><button type="button" id="complete" class="primary">Já copiei <span aria-hidden="true">✓</span></button>';
+  }
+
+  function render() {
+    document.querySelectorAll("[data-device]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.device===state.device));});
+    document.getElementById("step-nav").innerHTML=labels.map(function(label,i){return '<button type="button" class="step-link '+(i<state.step?'done':'')+'" data-step="'+i+'" '+(i===state.step?'aria-current="step"':'')+'><span class="step-num">0'+(i+1)+'</span><span>'+label+'</span></button>';}).join("");
+    document.querySelectorAll("[data-step]").forEach(function(b){b.addEventListener("click",function(){navigate(Number(b.dataset.step));});});
+    document.getElementById("wizard-bottom").hidden=state.complete;
+
+    if (state.complete) {
+      painel.innerHTML='<div class="complete"><div class="panel-top">AUTH 7BELLO CONCLUÍDO</div><div class="done-icon" aria-hidden="true">✓</div><h2 tabindex="-1">Agora é com você.</h2><p class="description">Cola o token no painel que você decidiu autorizar e confirma por lá.</p><div class="notice">O 7Bello não recebeu o token e não conectou sua conta a nada.</div><p class="small">Confere o domínio. Depois de usar, é bom limpar a área de transferência.</p><button type="button" class="primary" id="review">Voltar pra última etapa</button></div>';
+      document.getElementById("review").addEventListener("click",function(){navigate(3);});
+    } else {
+      painel.innerHTML='<div class="panel-top"><span>ETAPA 0'+(state.step+1)+' / 04</span><div class="progress" aria-hidden="true">'+labels.map(function(_,i){return '<i class="'+(i<=state.step?'active':'')+'"></i>';}).join("")+'</div></div>'+stepContent();
+      const copy=document.getElementById("copy-code");if(copy)copy.addEventListener("click",copyBookmarklet);
+      const view=document.getElementById("view-code");if(view)view.addEventListener("click",function(){document.getElementById("source-details").open=true;document.getElementById("source-details").scrollIntoView({block:"nearest"});});
+      const drag=document.getElementById("drag-bookmark");if(drag){drag.href=linkFavorito;drag.addEventListener("click",function(e){e.preventDefault();notify("Arrasta pra barra aí. Depois roda no Discord.");});}
+      const complete=document.getElementById("complete");if(complete)complete.addEventListener("click",function(){state.complete=true;render();focusPanel();});
+      document.getElementById("back").disabled=state.step===0;
+      document.getElementById("next").hidden=state.step===3;
+      document.getElementById("next").innerHTML=state.step===1?'Favorito salvo <span aria-hidden="true">→</span>':'Continuar <span aria-hidden="true">→</span>';
+    }
+
+    attachDownloads();
+  }
+
+  try {
+    document.getElementById("source-code").textContent=codigoFonte;
+    document.querySelectorAll("[data-device]").forEach(function(b){b.addEventListener("click",function(){state.device=b.dataset.device;state.complete=false;save();render();});});
+    document.getElementById("back").addEventListener("click",function(){if(state.step>0)navigate(state.step-1);});
+    document.getElementById("next").addEventListener("click",function(){if(state.step<3)navigate(state.step+1);});
+    document.getElementById("reset").addEventListener("click",function(){try{localStorage.removeItem(storageKey);}catch(_){}state.step=0;state.complete=false;render();focusPanel();notify("Progresso apagado.");});
+
+    render();
+    attachDownloads();
+
+    const urlAssistente = URL.createObjectURL(new Blob(['<!doctype html>\n' + document.documentElement.outerHTML], {type: "text/plain;charset=utf-8"}));
+    document.querySelectorAll(".dl-assistente").forEach(function (a) {
+      a.href = urlAssistente;
+      a.download = "auth_7bello.html.txt";
+    });
+  } catch (error) {
+    painel.innerHTML = '<div style="color: #5cb8ff; padding: 20px; font-family: monospace;">Deu erro aqui: ' + error.message + '<br><br>Vê se o JavaScript tá ligado.</div>';
+  }
+})();
+</script>
+</body>
+</html>
